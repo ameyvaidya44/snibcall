@@ -1,11 +1,38 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useMemo } from "react";
 import { motion, useInView } from "framer-motion";
+
+// Generate stable star positions using useMemo (avoids hydration mismatch)
+function useStableStars(count: number) {
+  return useMemo(() => {
+    const rng = (seed: number) => {
+      const x = Math.sin(seed + 1) * 10000;
+      return x - Math.floor(x);
+    };
+    return Array.from({ length: count }, (_, i) => ({
+      size: rng(i * 3) * 2.5 + 0.5,
+      color:
+        i % 4 === 0
+          ? "#ff2d78"
+          : i % 4 === 1
+          ? "#9b30ff"
+          : i % 4 === 2
+          ? "#c084fc"
+          : "white",
+      top: rng(i * 7) * 100,
+      left: rng(i * 11) * 100,
+      opacity: rng(i * 13) * 0.5 + 0.15,
+      duration: rng(i * 17) * 3 + 2,
+      delay: rng(i * 19) * 3,
+    }));
+  }, [count]);
+}
 
 export default function CTASection() {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-80px" });
+  const stars = useStableStars(24);
 
   return (
     <section
@@ -20,9 +47,9 @@ export default function CTASection() {
           transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
           style={{
             position: "relative",
-            borderRadius: "32px",
+            borderRadius: "28px",
             overflow: "hidden",
-            padding: "clamp(48px, 8vw, 96px) clamp(32px, 6vw, 80px)",
+            padding: "clamp(52px, 8vw, 100px) clamp(32px, 6vw, 80px)",
             textAlign: "center",
           }}
         >
@@ -32,7 +59,7 @@ export default function CTASection() {
               position: "absolute",
               inset: 0,
               background:
-                "linear-gradient(135deg, rgba(255,45,120,0.12) 0%, rgba(5,5,8,0.8) 40%, rgba(155,48,255,0.12) 100%)",
+                "linear-gradient(135deg, rgba(255,45,120,0.11) 0%, rgba(5,5,8,0.82) 40%, rgba(155,48,255,0.11) 100%)",
               zIndex: 0,
             }}
           />
@@ -42,10 +69,10 @@ export default function CTASection() {
             style={{
               position: "absolute",
               inset: 0,
-              borderRadius: "32px",
+              borderRadius: "28px",
               padding: "1px",
               background:
-                "linear-gradient(135deg, rgba(255,45,120,0.4), rgba(155,48,255,0.4))",
+                "linear-gradient(135deg, rgba(255,45,120,0.45), rgba(155,48,255,0.45))",
               WebkitMask:
                 "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
               WebkitMaskComposite: "xor",
@@ -58,13 +85,13 @@ export default function CTASection() {
           <div
             style={{
               position: "absolute",
-              top: "-100px",
-              left: "-100px",
-              width: "400px",
-              height: "400px",
+              top: "-120px",
+              left: "-120px",
+              width: "440px",
+              height: "440px",
               borderRadius: "50%",
               background:
-                "radial-gradient(circle, rgba(255,45,120,0.15) 0%, transparent 70%)",
+                "radial-gradient(circle, rgba(255,45,120,0.14) 0%, transparent 70%)",
               zIndex: 0,
               pointerEvents: "none",
             }}
@@ -72,58 +99,66 @@ export default function CTASection() {
           <div
             style={{
               position: "absolute",
-              bottom: "-100px",
-              right: "-100px",
-              width: "400px",
-              height: "400px",
+              bottom: "-120px",
+              right: "-120px",
+              width: "440px",
+              height: "440px",
               borderRadius: "50%",
               background:
-                "radial-gradient(circle, rgba(155,48,255,0.15) 0%, transparent 70%)",
+                "radial-gradient(circle, rgba(155,48,255,0.14) 0%, transparent 70%)",
               zIndex: 0,
               pointerEvents: "none",
             }}
           />
 
-          {/* Stars decoration */}
-          {[...Array(20)].map((_, i) => (
+          {/* Stable star decorations */}
+          {stars.map((star, i) => (
             <div
               key={i}
+              aria-hidden="true"
               style={{
                 position: "absolute",
-                width: `${Math.random() * 3 + 1}px`,
-                height: `${Math.random() * 3 + 1}px`,
+                width: `${star.size}px`,
+                height: `${star.size}px`,
                 borderRadius: "50%",
-                background: i % 3 === 0 ? "#ff2d78" : i % 3 === 1 ? "#9b30ff" : "white",
-                top: `${Math.random() * 100}%`,
-                left: `${Math.random() * 100}%`,
-                opacity: Math.random() * 0.6 + 0.2,
-                animation: `twinkle ${Math.random() * 3 + 2}s ease-in-out infinite`,
-                animationDelay: `${Math.random() * 3}s`,
+                background: star.color,
+                top: `${star.top}%`,
+                left: `${star.left}%`,
+                opacity: star.opacity,
+                animation: `twinkle ${star.duration}s ease-in-out infinite ${star.delay}s`,
                 zIndex: 0,
+                pointerEvents: "none",
               }}
             />
           ))}
 
           {/* Content */}
           <div style={{ position: "relative", zIndex: 1 }}>
-            {/* Icon */}
+            {/* Animated icon */}
             <motion.div
               initial={{ scale: 0, rotate: -20 }}
               animate={isInView ? { scale: 1, rotate: 0 } : {}}
-              transition={{ duration: 0.8, delay: 0.2, type: "spring", stiffness: 200 }}
+              transition={{
+                duration: 0.9,
+                delay: 0.2,
+                type: "spring",
+                stiffness: 180,
+                damping: 14,
+              }}
               style={{
                 width: "80px",
                 height: "80px",
-                borderRadius: "24px",
+                borderRadius: "22px",
                 background: "linear-gradient(135deg, #ff2d78, #9b30ff)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                margin: "0 auto 32px",
-                boxShadow: "0 0 40px rgba(255,45,120,0.5), 0 0 80px rgba(155,48,255,0.3)",
+                margin: "0 auto 36px",
+                boxShadow:
+                  "0 0 40px rgba(255,45,120,0.5), 0 0 80px rgba(155,48,255,0.25)",
               }}
             >
-              <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+              <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
                 <path
                   d="M18 4C10.268 4 4 10.268 4 18s6.268 14 14 14 14-6.268 14-14S25.732 4 18 4z"
                   stroke="white"
@@ -149,24 +184,17 @@ export default function CTASection() {
             <motion.h2
               initial={{ opacity: 0, y: 20 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.85, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
               style={{
-                fontSize: "clamp(32px, 5vw, 60px)",
-                fontWeight: 900,
-                letterSpacing: "-0.03em",
-                lineHeight: 1.1,
+                fontSize: "clamp(34px, 5.5vw, 64px)",
+                fontWeight: 700,
+                letterSpacing: "-0.04em",
+                lineHeight: 1.04,
                 marginBottom: "20px",
+                fontFamily: "var(--font-display), sans-serif",
               }}
             >
-              <span
-                style={{
-                  background:
-                    "linear-gradient(135deg, #ffffff 0%, #f0e6ff 40%, #c084fc 70%, #ff2d78 100%)",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                  backgroundClip: "text",
-                }}
-              >
+              <span className="gradient-text-white">
                 Ready to connect
                 <br />
                 the cosmos?
@@ -177,27 +205,29 @@ export default function CTASection() {
             <motion.p
               initial={{ opacity: 0, y: 20 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.8, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.85, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
               style={{
-                fontSize: "18px",
-                color: "rgba(240,230,255,0.55)",
-                maxWidth: "480px",
-                margin: "0 auto 40px",
-                lineHeight: 1.65,
+                fontSize: "17px",
+                color: "rgba(240,230,255,0.52)",
+                maxWidth: "460px",
+                margin: "0 auto 44px",
+                lineHeight: 1.68,
+                fontFamily: "var(--font-body), sans-serif",
               }}
             >
               Invite CosmoDeX to your Discord server and start making
-              cross-server calls in under 60 seconds. Free forever.
+              cross-server calls in under 60 seconds.{" "}
+              <span style={{ color: "rgba(240,230,255,0.78)" }}>Free forever.</span>
             </motion.p>
 
             {/* CTAs */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.8, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.85, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
               style={{
                 display: "flex",
-                gap: "12px",
+                gap: "14px",
                 justifyContent: "center",
                 flexWrap: "wrap",
               }}
@@ -205,7 +235,8 @@ export default function CTASection() {
               <a
                 href="#"
                 className="btn-primary"
-                style={{ fontSize: "16px", padding: "16px 32px" }}
+                style={{ fontSize: "15.5px", padding: "15px 32px" }}
+                id="cta-invite-btn"
               >
                 <span
                   style={{
@@ -216,7 +247,7 @@ export default function CTASection() {
                     gap: "10px",
                   }}
                 >
-                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                     <path
                       d="M16.942 1.556a16.3 16.3 0 00-4.126-1.3 12.04 12.04 0 00-.529 1.1 15.175 15.175 0 00-4.573 0 11.585 11.585 0 00-.535-1.1 16.274 16.274 0 00-4.129 1.3A17.392 17.392 0 00.182 13.218a15.785 15.785 0 004.963 2.521c.41-.564.773-1.16 1.084-1.785a10.638 10.638 0 01-1.706-.83c.143-.106.283-.217.418-.33a11.664 11.664 0 0010.118 0c.137.113.277.224.418.33-.544.328-1.116.606-1.71.832a12.52 12.52 0 001.084 1.785 16.46 16.46 0 005.064-2.595 17.286 17.286 0 00-2.973-11.59z"
                       fill="currentColor"
@@ -228,7 +259,8 @@ export default function CTASection() {
               <a
                 href="#"
                 className="btn-secondary"
-                style={{ fontSize: "16px", padding: "15px 31px" }}
+                style={{ fontSize: "15.5px", padding: "14px 32px" }}
+                id="cta-docs-btn"
               >
                 <span
                   style={{
@@ -237,13 +269,17 @@ export default function CTASection() {
                     gap: "10px",
                   }}
                 >
-                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                  <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
                     <path
-                      d="M9 1a8 8 0 100 16A8 8 0 009 1zM9 5v4l3 3"
+                      d="M14 2H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V4a2 2 0 00-2-2z"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                    />
+                    <path
+                      d="M6 6h6M6 9h6M6 12h4"
                       stroke="currentColor"
                       strokeWidth="1.5"
                       strokeLinecap="round"
-                      strokeLinejoin="round"
                     />
                   </svg>
                   View Docs
@@ -251,17 +287,17 @@ export default function CTASection() {
               </a>
             </motion.div>
 
-            {/* Social proof */}
+            {/* Social proof stats */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={isInView ? { opacity: 1 } : {}}
-              transition={{ duration: 0.8, delay: 0.7 }}
+              transition={{ duration: 0.9, delay: 0.7 }}
               style={{
-                marginTop: "40px",
+                marginTop: "44px",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                gap: "24px",
+                gap: "8px",
                 flexWrap: "wrap",
               }}
             >
@@ -269,41 +305,56 @@ export default function CTASection() {
                 { value: "10K+", label: "Servers" },
                 { value: "99.9%", label: "Uptime" },
                 { value: "< 50ms", label: "Latency" },
-              ].map((stat) => (
-                <div
-                  key={stat.label}
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    gap: "2px",
-                  }}
-                >
-                  <span
+              ].map((stat, i) => (
+                <>
+                  <div
+                    key={stat.label}
                     style={{
-                      fontSize: "22px",
-                      fontWeight: 800,
-                      background:
-                        "linear-gradient(135deg, #ff2d78, #c084fc)",
-                      WebkitBackgroundClip: "text",
-                      WebkitTextFillColor: "transparent",
-                      backgroundClip: "text",
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      gap: "2px",
+                      padding: "8px 20px",
                     }}
                   >
-                    {stat.value}
-                  </span>
-                  <span
-                    style={{
-                      fontSize: "12px",
-                      color: "rgba(240,230,255,0.35)",
-                      fontWeight: 500,
-                      letterSpacing: "0.05em",
-                      textTransform: "uppercase",
-                    }}
-                  >
-                    {stat.label}
-                  </span>
-                </div>
+                    <span
+                      style={{
+                        fontSize: "20px",
+                        fontWeight: 700,
+                        letterSpacing: "-0.03em",
+                        background: "linear-gradient(135deg, #ff2d78, #c084fc)",
+                        WebkitBackgroundClip: "text",
+                        WebkitTextFillColor: "transparent",
+                        backgroundClip: "text",
+                        fontFamily: "var(--font-display), sans-serif",
+                      }}
+                    >
+                      {stat.value}
+                    </span>
+                    <span
+                      style={{
+                        fontSize: "11px",
+                        color: "rgba(240,230,255,0.32)",
+                        fontWeight: 600,
+                        letterSpacing: "0.07em",
+                        textTransform: "uppercase",
+                        fontFamily: "var(--font-display), sans-serif",
+                      }}
+                    >
+                      {stat.label}
+                    </span>
+                  </div>
+                  {i < 2 && (
+                    <div
+                      key={`sep-${i}`}
+                      style={{
+                        width: "1px",
+                        height: "32px",
+                        background: "rgba(255,255,255,0.07)",
+                      }}
+                    />
+                  )}
+                </>
               ))}
             </motion.div>
           </div>
@@ -312,8 +363,8 @@ export default function CTASection() {
 
       <style>{`
         @keyframes twinkle {
-          0%, 100% { opacity: 0.2; transform: scale(1); }
-          50% { opacity: 0.8; transform: scale(1.5); }
+          0%, 100% { opacity: 0.15; transform: scale(1); }
+          50% { opacity: 0.7; transform: scale(1.4); }
         }
       `}</style>
     </section>

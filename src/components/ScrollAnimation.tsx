@@ -403,54 +403,132 @@ export default function ScrollAnimation() {
             alignItems: "center",
             justifyContent: "center",
             background: "#050508",
+            gap: "0",
           }}
         >
+          {/* Ambient loader glow */}
+          <div style={{
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            width: "600px",
+            height: "600px",
+            borderRadius: "50%",
+            background: "radial-gradient(circle, rgba(255,45,120,0.06) 0%, rgba(155,48,255,0.04) 40%, transparent 70%)",
+            pointerEvents: "none",
+          }} />
+
+          {/* Subtle static stars */}
+          {[...Array(30)].map((_, i) => {
+            const seed = (n: number) => { const x = Math.sin(n) * 9999; return x - Math.floor(x); };
+            return (
+              <div key={i} style={{
+                position: "absolute",
+                width: `${seed(i * 3) * 2 + 1}px`,
+                height: `${seed(i * 3) * 2 + 1}px`,
+                borderRadius: "50%",
+                background: i % 3 === 0 ? "#ff2d78" : i % 3 === 1 ? "#9b30ff" : "white",
+                top: `${seed(i * 7) * 100}%`,
+                left: `${seed(i * 11) * 100}%`,
+                opacity: seed(i * 13) * 0.4 + 0.08,
+                animation: `cdx-twinkle ${seed(i * 17) * 3 + 2}s ease-in-out infinite ${seed(i * 19) * 3}s`,
+                pointerEvents: "none",
+              }} />
+            );
+          })}
+
+          {/* Logo */}
+          <div style={{ marginBottom: "28px", display: "flex", alignItems: "center", gap: "10px" }}>
+            <svg width="36" height="36" viewBox="0 0 28 28" fill="none">
+              <circle cx="14" cy="14" r="5.5" fill="url(#ldr-grad)" />
+              <ellipse cx="14" cy="14" rx="12" ry="5"
+                stroke="url(#ldr-ring)" strokeWidth="1.4" fill="none"
+                strokeDasharray="3 2"
+                style={{ animation: "cdx-spin 8s linear infinite" }}
+              />
+              <circle cx="22.5" cy="10.5" r="2" fill="#ff6ba8" opacity="0.9" />
+              <defs>
+                <radialGradient id="ldr-grad" cx="40%" cy="35%" r="60%">
+                  <stop offset="0%" stopColor="#ff6ba8" />
+                  <stop offset="100%" stopColor="#7c22ff" />
+                </radialGradient>
+                <linearGradient id="ldr-ring" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#ff2d78" stopOpacity="0.8" />
+                  <stop offset="100%" stopColor="#9b30ff" stopOpacity="0.8" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <span style={{
+              fontFamily: "var(--font-display, 'Space Grotesk', sans-serif)",
+              fontWeight: 700,
+              fontSize: "20px",
+              letterSpacing: "-0.03em",
+              background: "linear-gradient(135deg, #ffffff 0%, #e8d8ff 45%, #c084fc 100%)",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+            }}>CosmoDeX</span>
+          </div>
+
+          {/* Spinner ring */}
           <div
             style={{
-              width: "52px",
-              height: "52px",
+              width: "48px",
+              height: "48px",
               borderRadius: "50%",
-              border: "2px solid rgba(255,45,120,0.15)",
-              borderTop: "2px solid #ff2d78",
-              animation: "cdx-spin 0.9s linear infinite",
+              border: "1.5px solid rgba(255,45,120,0.12)",
+              borderTop: "1.5px solid #ff2d78",
+              borderRight: "1.5px solid rgba(155,48,255,0.5)",
+              animation: "cdx-spin 0.85s linear infinite",
               marginBottom: "28px",
+              boxShadow: "0 0 20px rgba(255,45,120,0.2)",
             }}
           />
+
+          {/* Progress bar */}
           <div
             style={{
-              width: "220px",
-              height: "2px",
-              background: "rgba(255,255,255,0.07)",
-              borderRadius: "1px",
+              width: "200px",
+              height: "3px",
+              background: "rgba(255,255,255,0.06)",
+              borderRadius: "2px",
               overflow: "hidden",
+              marginBottom: "14px",
             }}
           >
             <div
               style={{
                 height: "100%",
                 width: `${loadProgress}%`,
-                background: "linear-gradient(90deg, #ff2d78, #9b30ff)",
-                borderRadius: "1px",
-                transition: "width 0.2s ease",
+                background: "linear-gradient(90deg, #ff2d78, #c084fc, #9b30ff)",
+                borderRadius: "2px",
+                transition: "width 0.18s ease",
+                boxShadow: "0 0 8px rgba(255,45,120,0.5)",
               }}
             />
           </div>
+
+          {/* Label */}
           <p
             style={{
-              marginTop: "14px",
-              fontSize: "12px",
-              color: "rgba(240,230,255,0.35)",
-              fontFamily: "monospace",
-              letterSpacing: "0.06em",
+              fontSize: "11px",
+              color: "rgba(240,230,255,0.28)",
+              fontFamily: "var(--font-mono, monospace)",
+              letterSpacing: "0.1em",
+              textTransform: "uppercase",
             }}
           >
-            LOADING UNIVERSE — {loadProgress}%
+            Entering the cosmos — {loadProgress}%
           </p>
         </div>
       )}
 
       <style>{`
         @keyframes cdx-spin { to { transform: rotate(360deg); } }
+        @keyframes cdx-twinkle {
+          0%, 100% { opacity: 0.08; transform: scale(1); }
+          50% { opacity: 0.5; transform: scale(1.4); }
+        }
       `}</style>
     </>
   );

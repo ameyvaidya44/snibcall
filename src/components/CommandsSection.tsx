@@ -10,6 +10,7 @@ const helpCommands = [
     usage: "/s.call @server #channel",
     category: "Calls",
     color: "#ff2d78",
+    rgb: "255,45,120",
   },
   {
     command: "/s.hangup",
@@ -17,6 +18,7 @@ const helpCommands = [
     usage: "/s.hangup",
     category: "Calls",
     color: "#ff2d78",
+    rgb: "255,45,120",
   },
   {
     command: "/s.skip",
@@ -24,6 +26,7 @@ const helpCommands = [
     usage: "/s.skip",
     category: "Calls",
     color: "#ff6ba8",
+    rgb: "255,107,168",
   },
   {
     command: "/s.friend",
@@ -31,6 +34,7 @@ const helpCommands = [
     usage: "/s.friend @server",
     category: "Social",
     color: "#9b30ff",
+    rgb: "155,48,255",
   },
   {
     command: "/s.accept",
@@ -38,6 +42,7 @@ const helpCommands = [
     usage: "/s.accept @server",
     category: "Social",
     color: "#9b30ff",
+    rgb: "155,48,255",
   },
   {
     command: "/s.block",
@@ -45,6 +50,7 @@ const helpCommands = [
     usage: "/s.block @server",
     category: "Admin",
     color: "#c084fc",
+    rgb: "192,132,252",
   },
   {
     command: "/s.unblock",
@@ -52,6 +58,7 @@ const helpCommands = [
     usage: "/s.unblock @server",
     category: "Admin",
     color: "#c084fc",
+    rgb: "192,132,252",
   },
   {
     command: "/s.help",
@@ -59,6 +66,7 @@ const helpCommands = [
     usage: "/s.help",
     category: "Info",
     color: "#ff2d78",
+    rgb: "255,45,120",
   },
 ];
 
@@ -89,11 +97,12 @@ export default function CommandsSection() {
     >
       {/* Subtle radial tint */}
       <div
+        aria-hidden="true"
         style={{
           position: "absolute",
           inset: 0,
           background:
-            "radial-gradient(ellipse 70% 50% at 30% 50%, rgba(255,45,120,0.04) 0%, transparent 60%)",
+            "radial-gradient(ellipse 70% 50% at 30% 50%, rgba(255,45,120,0.035) 0%, transparent 60%)",
           pointerEvents: "none",
         }}
       />
@@ -114,8 +123,8 @@ export default function CommandsSection() {
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className="badge" style={{ marginBottom: "20px" }}>
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <div className="badge" style={{ marginBottom: "22px" }}>
+              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
                 <circle cx="6" cy="6" r="5" stroke="currentColor" strokeWidth="1.2" />
                 <path d="M6 5v4M6 3.5v.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
               </svg>
@@ -123,11 +132,12 @@ export default function CommandsSection() {
             </div>
             <h2
               style={{
-                fontSize: "clamp(28px, 4vw, 48px)",
-                fontWeight: 800,
-                letterSpacing: "-0.03em",
-                lineHeight: 1.1,
+                fontSize: "clamp(28px, 4vw, 50px)",
+                fontWeight: 700,
+                letterSpacing: "-0.035em",
+                lineHeight: 1.05,
                 marginBottom: "16px",
+                fontFamily: "var(--font-display), sans-serif",
               }}
             >
               <span style={{ color: "rgba(240,230,255,0.9)" }}>Everything at</span>
@@ -136,57 +146,59 @@ export default function CommandsSection() {
             </h2>
             <p
               style={{
-                fontSize: "16px",
-                color: "rgba(240,230,255,0.5)",
+                fontSize: "15.5px",
+                color: "rgba(240,230,255,0.48)",
                 lineHeight: 1.65,
                 marginBottom: "32px",
-                maxWidth: "380px",
+                maxWidth: "360px",
+                fontFamily: "var(--font-body), sans-serif",
               }}
             >
               Simple slash commands that feel natural. No complex setup, no
               configuration files — just type and connect.
             </p>
 
-            {/* s.help card */}
+            {/* Discord terminal mockup */}
             <div
               style={{
-                background: "rgba(0,0,0,0.6)",
-                border: "1px solid rgba(255,255,255,0.08)",
-                borderRadius: "20px",
+                background: "rgba(0,0,0,0.55)",
+                border: "1px solid rgba(255,255,255,0.07)",
+                borderRadius: "16px",
                 overflow: "hidden",
+                boxShadow: "0 16px 48px rgba(0,0,0,0.4)",
               }}
             >
               {/* Terminal header */}
               <div
                 style={{
-                  padding: "14px 20px",
-                  borderBottom: "1px solid rgba(255,255,255,0.06)",
+                  padding: "12px 18px",
+                  borderBottom: "1px solid rgba(255,255,255,0.05)",
                   display: "flex",
                   alignItems: "center",
                   gap: "8px",
                   background: "rgba(255,255,255,0.02)",
                 }}
               >
-                <div style={{ display: "flex", gap: "6px" }}>
+                <div style={{ display: "flex", gap: "5px" }}>
                   {["#ff5f57", "#febc2e", "#28c840"].map((c) => (
                     <div
                       key={c}
                       style={{
-                        width: "10px",
-                        height: "10px",
+                        width: "9px",
+                        height: "9px",
                         borderRadius: "50%",
                         background: c,
-                        opacity: 0.8,
+                        opacity: 0.85,
                       }}
                     />
                   ))}
                 </div>
                 <span
                   style={{
-                    marginLeft: "8px",
-                    fontSize: "12px",
-                    color: "rgba(240,230,255,0.3)",
-                    fontFamily: "monospace",
+                    marginLeft: "6px",
+                    fontSize: "11.5px",
+                    color: "rgba(240,230,255,0.28)",
+                    fontFamily: "var(--font-mono), monospace",
                   }}
                 >
                   Discord — #general
@@ -194,41 +206,45 @@ export default function CommandsSection() {
               </div>
 
               {/* Command output */}
-              <div style={{ padding: "20px" }}>
+              <div style={{ padding: "18px 20px" }}>
                 <div
                   style={{
-                    fontFamily: "monospace",
-                    fontSize: "13px",
+                    fontFamily: "var(--font-mono), monospace",
+                    fontSize: "12.5px",
                     lineHeight: 1.8,
                   }}
                 >
-                  <div style={{ color: "rgba(240,230,255,0.4)", marginBottom: "12px" }}>
-                    <span style={{ color: "#ff2d78" }}>you</span>
-                    <span style={{ color: "rgba(240,230,255,0.2)" }}> — Today at 3:14 PM</span>
+                  <div style={{ color: "rgba(240,230,255,0.35)", marginBottom: "10px" }}>
+                    <span style={{ color: "#ff6ba8", fontWeight: 600 }}>you</span>
+                    <span style={{ color: "rgba(240,230,255,0.18)" }}>
+                      {" "}— Today at 3:14 PM
+                    </span>
                   </div>
                   <div
                     style={{
                       color: "#c084fc",
-                      marginBottom: "16px",
-                      fontSize: "14px",
+                      marginBottom: "14px",
+                      fontSize: "13px",
+                      fontWeight: 500,
                     }}
                   >
                     /s.help
                   </div>
                   <div
                     style={{
-                      background: "rgba(155,48,255,0.08)",
-                      border: "1px solid rgba(155,48,255,0.2)",
-                      borderRadius: "12px",
-                      padding: "16px",
+                      background: "rgba(155,48,255,0.07)",
+                      border: "1px solid rgba(155,48,255,0.18)",
+                      borderLeft: "3px solid #9b30ff",
+                      borderRadius: "8px",
+                      padding: "14px 16px",
                     }}
                   >
                     <div
                       style={{
                         color: "#9b30ff",
                         fontWeight: 700,
-                        marginBottom: "12px",
-                        fontSize: "14px",
+                        marginBottom: "10px",
+                        fontSize: "13px",
                       }}
                     >
                       🚀 CosmoDeX Commands
@@ -239,23 +255,33 @@ export default function CommandsSection() {
                         style={{
                           display: "flex",
                           gap: "12px",
-                          marginBottom: "8px",
+                          marginBottom: "7px",
                           alignItems: "baseline",
                         }}
                       >
-                        <span style={{ color: cmd.color, minWidth: "90px" }}>
+                        <span
+                          style={{
+                            color: cmd.color,
+                            minWidth: "86px",
+                            fontSize: "12px",
+                            fontWeight: 600,
+                          }}
+                        >
                           {cmd.command}
                         </span>
-                        <span style={{ color: "rgba(240,230,255,0.4)", fontSize: "12px" }}>
+                        <span
+                          style={{ color: "rgba(240,230,255,0.38)", fontSize: "11.5px" }}
+                        >
                           {cmd.description}
                         </span>
                       </div>
                     ))}
                     <div
                       style={{
-                        color: "rgba(240,230,255,0.25)",
-                        fontSize: "12px",
+                        color: "rgba(240,230,255,0.22)",
+                        fontSize: "11px",
                         marginTop: "8px",
+                        fontStyle: "italic",
                       }}
                     >
                       +{helpCommands.length - 4} more commands...
@@ -276,9 +302,9 @@ export default function CommandsSection() {
             <div
               style={{
                 display: "flex",
-                gap: "8px",
+                gap: "6px",
                 flexWrap: "wrap",
-                marginBottom: "24px",
+                marginBottom: "20px",
               }}
             >
               {categories.map((cat) => (
@@ -288,10 +314,10 @@ export default function CommandsSection() {
                   style={{
                     padding: "6px 16px",
                     borderRadius: "100px",
-                    fontSize: "13px",
+                    fontSize: "12.5px",
                     fontWeight: 600,
                     cursor: "pointer",
-                    transition: "all 0.2s ease",
+                    transition: "all 0.22s cubic-bezier(0.16,1,0.3,1)",
                     background:
                       activeCategory === cat
                         ? "linear-gradient(135deg, #ff2d78, #9b30ff)"
@@ -299,15 +325,16 @@ export default function CommandsSection() {
                     border:
                       activeCategory === cat
                         ? "1px solid transparent"
-                        : "1px solid rgba(255,255,255,0.08)",
+                        : "1px solid rgba(255,255,255,0.07)",
                     color:
-                      activeCategory === cat
-                        ? "white"
-                        : "rgba(240,230,255,0.5)",
+                      activeCategory === cat ? "white" : "rgba(240,230,255,0.48)",
                     boxShadow:
                       activeCategory === cat
-                        ? "0 4px 20px rgba(255,45,120,0.3)"
+                        ? "0 4px 18px rgba(255,45,120,0.28)"
                         : "none",
+                    transform: activeCategory === cat ? "scale(1.02)" : "scale(1)",
+                    fontFamily: "var(--font-display), sans-serif",
+                    letterSpacing: "-0.01em",
                   }}
                 >
                   {cat}
@@ -315,8 +342,8 @@ export default function CommandsSection() {
               ))}
             </div>
 
-            {/* Commands */}
-            <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+            {/* Commands list */}
+            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
               <AnimatePresence mode="popLayout">
                 {filtered.map((cmd, i) => (
                   <motion.div
@@ -325,58 +352,72 @@ export default function CommandsSection() {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.3, delay: i * 0.04 }}
+                    transition={{ duration: 0.28, delay: i * 0.04 }}
                     onMouseEnter={() => setHoveredCommand(cmd.command)}
                     onMouseLeave={() => setHoveredCommand(null)}
                     style={{
-                      padding: "16px 20px",
-                      borderRadius: "14px",
+                      padding: "14px 18px",
+                      borderRadius: "12px",
                       background:
                         hoveredCommand === cmd.command
-                          ? `${cmd.color}08`
+                          ? `rgba(${cmd.rgb}, 0.06)`
                           : "rgba(255,255,255,0.02)",
                       border: `1px solid ${
                         hoveredCommand === cmd.command
-                          ? `${cmd.color}30`
+                          ? `rgba(${cmd.rgb}, 0.28)`
                           : "rgba(255,255,255,0.05)"
                       }`,
+                      borderLeft: `3px solid ${
+                        hoveredCommand === cmd.command
+                          ? cmd.color
+                          : "transparent"
+                      }`,
                       cursor: "default",
-                      transition: "all 0.25s ease",
+                      transition: "all 0.22s cubic-bezier(0.16,1,0.3,1)",
                       display: "flex",
                       alignItems: "center",
-                      gap: "16px",
+                      gap: "14px",
                     }}
                   >
                     {/* Command name */}
                     <div
                       style={{
-                        fontFamily: "monospace",
-                        fontSize: "14px",
+                        fontFamily: "var(--font-mono), monospace",
+                        fontSize: "13.5px",
                         fontWeight: 600,
                         color: cmd.color,
-                        minWidth: "100px",
+                        minWidth: "95px",
                         flexShrink: 0,
+                        transition: "color 0.2s ease",
                       }}
                     >
                       {cmd.command}
                     </div>
 
                     {/* Description */}
-                    <div style={{ flex: 1 }}>
+                    <div style={{ flex: 1, minWidth: 0 }}>
                       <div
                         style={{
-                          fontSize: "14px",
-                          color: "rgba(240,230,255,0.75)",
+                          fontSize: "13.5px",
+                          color:
+                            hoveredCommand === cmd.command
+                              ? "rgba(240,230,255,0.88)"
+                              : "rgba(240,230,255,0.65)",
                           marginBottom: "2px",
+                          transition: "color 0.2s ease",
+                          fontFamily: "var(--font-body), sans-serif",
+                          whiteSpace: "nowrap",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
                         }}
                       >
                         {cmd.description}
                       </div>
                       <div
                         style={{
-                          fontSize: "12px",
-                          color: "rgba(240,230,255,0.3)",
-                          fontFamily: "monospace",
+                          fontSize: "11.5px",
+                          color: "rgba(240,230,255,0.28)",
+                          fontFamily: "var(--font-mono), monospace",
                         }}
                       >
                         {cmd.usage}
@@ -388,11 +429,14 @@ export default function CommandsSection() {
                       style={{
                         padding: "3px 10px",
                         borderRadius: "100px",
-                        fontSize: "11px",
-                        fontWeight: 600,
-                        background: `${cmd.color}12`,
+                        fontSize: "10px",
+                        fontWeight: 700,
+                        background: `rgba(${cmd.rgb}, 0.1)`,
                         color: cmd.color,
                         flexShrink: 0,
+                        letterSpacing: "0.04em",
+                        textTransform: "uppercase",
+                        fontFamily: "var(--font-display), sans-serif",
                       }}
                     >
                       {cmd.category}

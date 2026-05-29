@@ -9,6 +9,7 @@ import Footer from "@/components/Footer";
 import StarField from "@/components/StarField";
 import ScrollAnimation from "@/components/ScrollAnimation";
 import SmoothScroll from "@/components/SmoothScroll";
+import ClickParticles from "@/components/ClickParticles";
 
 export default function Home() {
   return (
@@ -26,8 +27,10 @@ export default function Home() {
        *   1  — ScrollAnimation canvas (fixed, main animation)
        *   2  — ScrollAnimation vignette overlay (fixed)
        *   3  — All page sections (scroll normally)
-       *  50  — Navbar
+       *  49  — Mobile menu backdrop
+       *  50  — Navbar pill
        * 200  — Loading screen (inside ScrollAnimation, shown only while loading)
+       * 9999 — ClickParticles canvas (fixed overlay, pointer-events: none)
        */}
 
       {/* Persistent star field — always visible, very subtle */}
@@ -42,17 +45,13 @@ export default function Home() {
       {/* Navigation */}
       <Navbar />
 
+      {/* Click particle effect — on top of everything */}
+      <ClickParticles />
+
       {/*
        * ── ANIMATION ZONE (z:3, semi-transparent backgrounds) ──────────────
-       * These three sections scroll over the fixed animation canvas.
+       * These sections scroll over the fixed animation canvas.
        * Their backgrounds are rgba so the animation bleeds through.
-       *
-       * Combined scroll distance:
-       *   Hero        300vh  (tall spacer, sticky copy)
-       *   Stats        ~80px section
-       *   Features    ~900px section
-       *   HowItWorks  ~900px section
-       * Total ≈ 300vh + ~1800px  →  animation completes well into HowItWorks
        */}
       <HeroSection />
       <StatsSection />

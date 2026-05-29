@@ -3,33 +3,150 @@
 /**
  * HeroSection
  * -----------
- * A tall scroll-spacer that gives the global ScrollAnimation canvas its
- * first "chapter" of scroll distance.  The hero copy is pinned via
- * position:sticky so it stays visible while the user scrolls through the
- * first portion of the animation, then naturally scrolls away as the
- * content sections take over.
+ * Hero with cursor-driven parallax on UI elements.
+ * The animation canvas is NOT affected (it's on its own fixed layer).
+ * Only the text, badge, and buttons shift subtly with mouse movement.
  *
- * Height = 300vh  →  the user must scroll 3 full viewport heights just to
- * leave the hero, giving the animation plenty of room before Features.
+ * Parallax layers (deepest → shallowest):
+ *   - Ambient glow orbs   → 10px max travel (slowest)
+ *   - Headline            → 6px max travel
+ *   - Description + CTAs  → 10px max travel (fastest, most reactive)
+ *   - Badge               → 14px max travel
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { motion } from "framer-motion";
+
+/** Lerp toward target each frame for smooth parallax */
+function lerp(a: number, b: number, t: number) {
+  return a + (b - a) * t;
+}
 
 export default function HeroSection() {
   const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // Ref-driven parallax positions (avoid React re-renders for every mousemove)
+  const mouseRef = useRef({ x: 0, y: 0 });      // normalised -1..1
+  const currentRef = useRef({ x: 0, y: 0 });    // smoothed
+
+  // DOM node refs for each parallax layer
+  const orbTopRef = useRef<HTMLDivElement>(null);
+  const orbBottomRef = useRef<HTMLDivElement>(null);
+  const badgeRef = useRef<HTMLDivElement>(null);
+  const headlineRef = useRef<HTMLHeadingElement>(null);
+  const descRef = useRef<HTMLParagraphElement>(null);
+  const ctaRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const rafRef = useRef<number>(0);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const handleMouseMove = useCallback((e: MouseEvent) => {
+    const section = sectionRef.current;
+    if (!section) return;
+    const rect = section.getBoundingClientRect();
+    // Normalise to -1..1 relative to section centre
+    mouseRef.current = {
+      x: ((e.clientX - rect.left) / rect.width - 0.5) * 2,
+      y: ((e.clientY - rect.top) / rect.height - 0.5) * 2,
+    };
+  }, []);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    section.addEventListener("mousemove", handleMouseMove, { passive: true });
+    return () => section.removeEventListener("mousemove", handleMouseMove);
+  }, [handleMouseMove]);
+
+  // RAF loop: lerp toward mouse position, apply transforms
+  useEffect(() => {
+    const tick = () => {
+      rafRef.current = requestAnimationFrame(tick);
+      const target = mouseRef.current;
+      const cur = currentRef.current;
+
+      cur.x = lerp(cur.x, target.x, 0.06);
+      cur.y = lerp(cur.y, target.y, 0.06);
+
+      const x = cur.x;
+      const y = cur.y;
+
+      // Orbs (slowest)
+      if (orbTopRef.current)
+        orbTopRef.current.style.transform = `translate(${x * -12}px, ${y * -10}px)`;
+      if (orbBottomRef.current)
+        orbBottomRef.current.style.transform = `translate(${x * 10}px, ${y * 8}px)`;
+
+      // Badge (most reactive)
+      if (badgeRef.current)
+        badgeRef.current.style.transform = `translate(${x * 14}px, ${y * 10}px)`;
+
+      // Headline
+      if (headlineRef.current)
+        headlineRef.current.style.transform = `translate(${x * 6}px, ${y * 5}px)`;
+
+      // Description + CTAs
+      if (descRef.current)
+        descRef.current.style.transform = `translate(${x * 9}px, ${y * 7}px)`;
+      if (ctaRef.current)
+        ctaRef.current.style.transform = `translate(${x * 10}px, ${y * 8}px)`;
+    };
+
+    rafRef.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafRef.current);
+  }, []);
 
   return (
     <section
       id="hero"
+      ref={sectionRef}
       style={{
         position: "relative",
-        height: "100vh",   // exactly one viewport — no empty gap below
+        height: "100vh",
         zIndex: 3,
+        overflow: "hidden",
       }}
     >
-      {/* Hero copy fills the viewport */}
+      {/* Ambient glow orbs — react to cursor (slowest layer) */}
+      <div
+        ref={orbTopRef}
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          top: "10%",
+          left: "15%",
+          width: "500px",
+          height: "500px",
+          borderRadius: "50%",
+          background:
+            "radial-gradient(circle, rgba(255,45,120,0.07) 0%, transparent 65%)",
+          pointerEvents: "none",
+          willChange: "transform",
+        }}
+      />
+      <div
+        ref={orbBottomRef}
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          bottom: "10%",
+          right: "10%",
+          width: "400px",
+          height: "400px",
+          borderRadius: "50%",
+          background:
+            "radial-gradient(circle, rgba(155,48,255,0.07) 0%, transparent 65%)",
+          pointerEvents: "none",
+          willChange: "transform",
+        }}
+      />
+
+      {/* Hero content — vertically centred */}
       <div
         style={{
           position: "relative",
@@ -48,24 +165,29 @@ export default function HeroSection() {
           style={{
             textAlign: "center",
             padding: "0 24px",
-            maxWidth: "820px",
+            maxWidth: "860px",
             pointerEvents: "auto",
           }}
         >
-          {/* ── Beta badge ── */}
+          {/* ── Beta Badge ── */}
           <motion.div
+            ref={badgeRef}
             initial={{ opacity: 0, scale: 0.85 }}
             animate={{ opacity: mounted ? 1 : 0, scale: mounted ? 1 : 0.85 }}
             transition={{ duration: 0.7, delay: 0.45 }}
             style={{
               display: "inline-flex",
               alignItems: "center",
-              gap: "8px",
-              padding: "6px 16px",
+              gap: "9px",
+              padding: "7px 18px",
               borderRadius: "100px",
-              background: "rgba(255,45,120,0.10)",
-              border: "1px solid rgba(255,45,120,0.30)",
+              background: "rgba(255,45,120,0.09)",
+              border: "1px solid rgba(255,45,120,0.28)",
               marginBottom: "32px",
+              willChange: "transform",
+              backdropFilter: "blur(12px)",
+              WebkitBackdropFilter: "blur(12px)",
+              boxShadow: "0 4px 20px rgba(255,45,120,0.12), inset 0 1px 0 rgba(255,255,255,0.06)",
             }}
           >
             {/* Pulsing dot */}
@@ -94,9 +216,10 @@ export default function HeroSection() {
               style={{
                 fontSize: "11px",
                 fontWeight: 700,
-                letterSpacing: "0.08em",
+                letterSpacing: "0.09em",
                 textTransform: "uppercase",
                 color: "#ff6ba8",
+                fontFamily: "var(--font-display), 'Space Grotesk', sans-serif",
               }}
             >
               v1 Public Beta
@@ -105,20 +228,23 @@ export default function HeroSection() {
 
           {/* ── Headline ── */}
           <motion.h1
+            ref={headlineRef}
             initial={{ opacity: 0, y: 32 }}
             animate={{ opacity: mounted ? 1 : 0, y: mounted ? 0 : 32 }}
             transition={{ duration: 0.9, delay: 0.55, ease: [0.16, 1, 0.3, 1] }}
             style={{
-              fontSize: "clamp(44px, 7.5vw, 92px)",
-              fontWeight: 900,
-              lineHeight: 1.04,
-              letterSpacing: "-0.035em",
-              marginBottom: "22px",
+              fontSize: "clamp(48px, 7.5vw, 96px)",
+              fontWeight: 700,
+              lineHeight: 1.02,
+              letterSpacing: "-0.04em",
+              marginBottom: "24px",
               background:
-                "linear-gradient(135deg, #ffffff 0%, #f0e6ff 38%, #c084fc 68%, #ff2d78 100%)",
+                "linear-gradient(135deg, #ffffff 0%, #f0e6ff 35%, #c084fc 65%, #ff2d78 100%)",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
               backgroundClip: "text",
+              willChange: "transform",
+              fontFamily: "var(--font-display), 'Space Grotesk', sans-serif",
             }}
           >
             A tiny phone for
@@ -128,35 +254,43 @@ export default function HeroSection() {
 
           {/* ── Description ── */}
           <motion.p
+            ref={descRef}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: mounted ? 1 : 0, y: mounted ? 0 : 20 }}
             transition={{ duration: 0.9, delay: 0.70, ease: [0.16, 1, 0.3, 1] }}
             style={{
               fontSize: "clamp(16px, 2vw, 20px)",
-              lineHeight: 1.68,
-              color: "rgba(240,230,255,0.62)",
-              maxWidth: "520px",
-              margin: "0 auto 40px",
+              lineHeight: 1.7,
+              color: "rgba(240,230,255,0.58)",
+              maxWidth: "530px",
+              margin: "0 auto 44px",
               fontWeight: 400,
+              willChange: "transform",
+              fontFamily: "var(--font-body), 'Plus Jakarta Sans', sans-serif",
             }}
           >
             Cross-server voice calls, webhook identity, and real-time
-            communication for Discord bots — connecting worlds across the cosmos.
+            communication for Discord bots —{" "}
+            <span style={{ color: "rgba(240,230,255,0.8)" }}>
+              connecting worlds across the cosmos.
+            </span>
           </motion.p>
 
           {/* ── CTAs ── */}
           <motion.div
+            ref={ctaRef}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: mounted ? 1 : 0, y: mounted ? 0 : 20 }}
             transition={{ duration: 0.9, delay: 0.85, ease: [0.16, 1, 0.3, 1] }}
             style={{
               display: "flex",
-              gap: "12px",
+              gap: "14px",
               justifyContent: "center",
               flexWrap: "wrap",
+              willChange: "transform",
             }}
           >
-            <a href="#cta" className="btn-primary">
+            <a href="#cta" className="btn-primary" id="hero-invite-btn">
               <span
                 style={{
                   position: "relative",
@@ -166,7 +300,7 @@ export default function HeroSection() {
                   gap: "8px",
                 }}
               >
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path
                     d="M8 1L10.5 6H15L11 9.5L12.5 15L8 12L3.5 15L5 9.5L1 6H5.5L8 1Z"
                     fill="currentColor"
@@ -175,9 +309,9 @@ export default function HeroSection() {
                 Invite to Server
               </span>
             </a>
-            <a href="#how-it-works" className="btn-secondary">
+            <a href="#how-it-works" className="btn-secondary" id="hero-how-btn">
               <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.5" />
                   <path
                     d="M6 8l2 2 4-4"
@@ -191,16 +325,33 @@ export default function HeroSection() {
               </span>
             </a>
           </motion.div>
+
+          {/* ── Subtle trust line ── */}
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: mounted ? 1 : 0 }}
+            transition={{ duration: 1, delay: 1.1 }}
+            style={{
+              marginTop: "28px",
+              fontSize: "12px",
+              color: "rgba(240,230,255,0.28)",
+              fontFamily: "var(--font-display), sans-serif",
+              letterSpacing: "0.05em",
+            }}
+          >
+            Free forever · No credit card · 10,000+ servers
+          </motion.p>
         </motion.div>
 
-        {/* ── Scroll indicator ── */}
+        {/* ── Scroll Indicator ── */}
         <motion.div
+          ref={scrollRef}
           initial={{ opacity: 0 }}
           animate={{ opacity: mounted ? 1 : 0 }}
-          transition={{ delay: 1.6, duration: 0.8 }}
+          transition={{ delay: 1.7, duration: 0.8 }}
           style={{
             position: "absolute",
-            bottom: "44px",
+            bottom: "40px",
             left: "50%",
             transform: "translateX(-50%)",
             display: "flex",
@@ -214,9 +365,10 @@ export default function HeroSection() {
             style={{
               fontSize: "10px",
               fontWeight: 600,
-              letterSpacing: "0.12em",
+              letterSpacing: "0.14em",
               textTransform: "uppercase",
-              color: "rgba(240,230,255,0.30)",
+              color: "rgba(240,230,255,0.25)",
+              fontFamily: "var(--font-display), sans-serif",
             }}
           >
             Scroll to explore
@@ -224,22 +376,22 @@ export default function HeroSection() {
           {/* Mouse icon */}
           <div
             style={{
-              width: "24px",
-              height: "38px",
-              borderRadius: "12px",
-              border: "1.5px solid rgba(255,255,255,0.14)",
+              width: "22px",
+              height: "36px",
+              borderRadius: "11px",
+              border: "1.5px solid rgba(255,255,255,0.12)",
               display: "flex",
               alignItems: "flex-start",
               justifyContent: "center",
-              padding: "6px",
+              padding: "5px",
             }}
           >
             <div
               className="animate-scroll-bounce"
               style={{
-                width: "4px",
-                height: "8px",
-                borderRadius: "2px",
+                width: "3px",
+                height: "7px",
+                borderRadius: "1.5px",
                 background: "linear-gradient(180deg, #ff2d78, #9b30ff)",
               }}
             />
